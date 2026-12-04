@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useTitle } from '../components/ui'
+import { useTitle } from '../lib/useTitle'
 
 export default function NotFound() {
   useTitle('Sidan finns inte – Lågsol')

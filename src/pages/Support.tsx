@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { AccordionItem, useTitle } from '../components/ui'
+import { AccordionItem } from '../components/Accordion'
+import { useTitle } from '../lib/useTitle'
 import { scrollToElement } from '../lib/scroll'
 
 type Group = { id: string; title: string; items: { q: string; a: ReactNode }[] }

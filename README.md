@@ -33,10 +33,21 @@ BAKE=draft npm run bake    # snabb och kornig version att prova med
 
 ## Mappar
 
-- `src/pages` – sidorna
-- `src/components` – sidhuvud, sidfot, logotyp och gemensamma delar
-- `src/three` – lamporna, rummet och 3D-scenerna
-- `src/lib` – produktdata, varukorg, skroll
-- `scripts` – ljusberäkningen
+- `src/pages` – sidorna. Startsidans delar ligger i `src/pages/start`
+- `src/components` – sidhuvud, sidfot, logotyp, formulärkontroller och ramen runt 3D-vyerna
+- `src/lib` – produktdata, varukorg, skroll, hämtning av ljusfilerna
+- `src/three` – 3D-vyerna
+  - `shapes/` – lampornas och rummens geometri, delad med ljusberäkningen
+  - `Stage.tsx` – duken, kameran och efterbehandlingen
+  - `Room.tsx`, `Lamp.tsx` – rummet och lamporna
+  - `Reflections.tsx`, `Orbit.tsx` – speglingar och vridning av vyn
+  - `stages.tsx` – de tre vyerna: hero, uppställning och produktvy
+  - `bake.ts`, `surfaces.ts`, `kelvin.ts`, `dusk.ts` – det förberäknade ljuset, ytorna och ljusfärgen
+- `scripts` – ljusberäkningen och hjälpskript för bygget
 - `public/ljus` – det förberäknade ljuset, en fil per rum
-- `docs` – arbetsmaterial som inte publiceras
+
+## Kontroll
+
+```bash
+npm run check    # typkontroll
+```

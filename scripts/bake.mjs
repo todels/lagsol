@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { BufferAttribute, BufferGeometry, DataUtils, DoubleSide, Ray, Vector3 } from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
-import { buildScene, lampParts, patchGeometry, SCENE_IDS } from '../src/three/shapes.ts'
+import { buildRoom, lampParts, patchGeometry, ROOM_IDS } from '../src/three/shapes/index.ts'
 
 const DRAFT = process.env.BAKE === 'draft'
 const DIRECT = DRAFT ? 32 : 128
@@ -39,7 +39,7 @@ const OUT = fileURLToPath(new URL('../public/ljus/', import.meta.url))
 const only = process.argv[2]
 if (!only) {
   // One process per room.
-  const jobs = SCENE_IDS.map(
+  const jobs = ROOM_IDS.map(
     (id) =>
       new Promise((resolve, reject) => {
         const child = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', fileURLToPath(import.meta.url), id], { stdio: 'inherit', env: process.env })
@@ -53,7 +53,7 @@ if (!only) {
 /* ------------------------------------------------------------------
    Gather triangles
 ------------------------------------------------------------------- */
-const scene = buildScene(only)
+const scene = buildRoom(only)
 const CHANNELS = 1 + scene.lamps.length
 
 const positions = []
@@ -176,7 +176,7 @@ function mulberry(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
-const rnd = mulberry(SCENE_IDS.indexOf(only) * 7919 + 17)
+const rnd = mulberry(ROOM_IDS.indexOf(only) * 7919 + 17)
 const frac = (x) => x - Math.floor(x)
 const G1 = 0.7548776662466927
 const G2 = 0.5698402909980532

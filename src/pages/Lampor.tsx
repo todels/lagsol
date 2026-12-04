@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { LampGlyph, useTitle } from '../components/ui'
+import { LampGlyph } from '../components/LampGlyph'
+import { useTitle } from '../lib/useTitle'
 import { kr, lowestPrice, products } from '../lib/products'
 
 export default function Lampor() {

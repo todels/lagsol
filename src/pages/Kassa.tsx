@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useTitle } from '../components/ui'
+import { useTitle } from '../lib/useTitle'
 import { useCart } from '../lib/cart'
 
 export default function Kassa() {

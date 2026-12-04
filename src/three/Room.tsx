@@ -1,7 +1,8 @@
 import { use, useEffect, useMemo } from 'react'
 import { MeshStandardMaterial, Vector2, type Material, type Texture } from 'three'
+import type { RoomId } from '../lib/light'
 import { lightMap, loadBake, useStageLight, vertexLight, withBakedLight } from './bake'
-import { buildScene, patchGeometry, type SceneId, type Slot } from './shapes'
+import { buildRoom, patchGeometry, type Slot } from './shapes/index.ts'
 import { ash, boards, braid, lacquer, plaster, stoneware, tiled } from './surfaces'
 
 /**
@@ -9,9 +10,9 @@ import { ash, boards, braid, lacquer, plaster, stoneware, tiled } from './surfac
  * These surfaces take their light from the bake. The small things that stand
  * on them are lit live.
  */
-export function Set({ scene }: { scene: SceneId }) {
-  const def = buildScene(scene)
-  const baked = use(loadBake(scene))
+export function Room({ room }: { room: RoomId }) {
+  const def = buildRoom(room)
+  const baked = use(loadBake(room))
   const { bake } = useStageLight()
 
   const built = useMemo(() => {

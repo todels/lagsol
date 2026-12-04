@@ -1,7 +1,6 @@
 import { createContext, useContext } from 'react'
 import { ClampToEdgeWrapping, DataTexture, DataUtils, Float16BufferAttribute, HalfFloatType, LinearFilter, RepeatWrapping, RGBAFormat, ShaderChunk, type Color, type BufferGeometry, type Material, type Object3D, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three'
-import { fetchLight } from '../lib/light'
-import type { SceneId } from './shapes'
+import { fetchLight, type RoomId } from '../lib/light'
 
 /* ------------------------------------------------------------------
    Baked light.
@@ -16,9 +15,9 @@ import type { SceneId } from './shapes'
 type BakedPatch = { cols: number; rows: number; wrapU: boolean; data: Uint16Array }
 export type Baked = { patches: Record<string, BakedPatch>; objects: Record<string, Uint16Array> }
 
-const loads = new Map<SceneId, Promise<Baked>>()
+const loads = new Map<RoomId, Promise<Baked>>()
 
-async function fetchBake(id: SceneId): Promise<Baked> {
+async function fetchBake(id: RoomId): Promise<Baked> {
   let buf = await fetchLight(id)
   const head = new Uint8Array(buf, 0, 2)
   // The file is gzip. A server may already have unpacked it on the way.
@@ -39,7 +38,7 @@ async function fetchBake(id: SceneId): Promise<Baked> {
 }
 
 /** If a light map cannot be fetched the room is still drawn, evenly and dimly lit, instead of failing. */
-export function loadBake(id: SceneId) {
+export function loadBake(id: RoomId) {
   let hit = loads.get(id)
   if (!hit) {
     hit = fetchBake(id).catch(() => ({ patches: {}, objects: {} }) as Baked)
@@ -78,7 +77,7 @@ export type BakeUniform = { value: Color[] }
 
 export type StageLightValue = {
   bake: BakeUniform
-  scene: SceneId
+  room: RoomId
   /** Lamps step out of the picture while the room is captured for their reflections. */
   lamps: Set<Object3D>
   /** Set when a lamp's light has changed, so the reflections are captured again. */

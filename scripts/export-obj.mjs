@@ -1,10 +1,10 @@
 /* Writes the geometry of one room as OBJ files, one per part, for rendering in another program.
    Run: node scripts/export-obj.mjs <room> <folder> */
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { buildScene, lampParts, patchGeometry } from '../src/three/shapes.ts'
+import { buildRoom, lampParts, patchGeometry } from '../src/three/shapes/index.ts'
 
 const [room, out] = process.argv.slice(2)
-const scene = buildScene(room)
+const scene = buildRoom(room)
 mkdirSync(out, { recursive: true })
 
 function write(name, geometry, offset = [0, 0, 0]) {

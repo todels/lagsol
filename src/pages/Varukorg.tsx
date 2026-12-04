@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
-import { LampGlyph, Stepper, useTitle } from '../components/ui'
+import { LampGlyph } from '../components/LampGlyph'
+import { Stepper } from '../components/controls'
+import { useTitle } from '../lib/useTitle'
 import { MAX_CART_QTY, useCart } from '../lib/cart'
 import { colourOf, kr, productById } from '../lib/products'
 

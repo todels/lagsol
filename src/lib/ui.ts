@@ -3,7 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 /* ---------- prefers-reduced-motion, live ---------- */
 const REDUCE = '(prefers-reduced-motion: reduce)'
 
-export function prefersReducedMotion() {
+function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia(REDUCE).matches
 }
 

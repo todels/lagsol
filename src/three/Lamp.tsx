@@ -3,8 +3,9 @@ import { invalidate, useFrame, type ThreeEvent } from '@react-three/fiber'
 import { Color, DoubleSide, LinearSRGBColorSpace, MeshPhysicalMaterial, MeshStandardMaterial, Vector2, type Group, type Material, type PointLight, type Texture } from 'three'
 import type { Finish, LampId } from '../lib/products'
 import { loadBake, useStageLight, vertexLight, withBakedLight } from './bake'
-import { DAGG, KUPA, STAM, UNIT_CANDELA, lampParts, type Slot } from './shapes'
-import { braid, brushed, kelvinToColor, lacquer, linen, tiled } from './surfaces'
+import { DAGG, KUPA, STAM, UNIT_CANDELA, lampParts, type Slot } from './shapes/index.ts'
+import { kelvinToColor } from './kelvin'
+import { braid, brushed, lacquer, linen, tiled } from './surfaces'
 
 /* ------------------------------------------------------------------
    How bright each lamp is. `candela` is the opal globe that is the
@@ -221,8 +222,8 @@ function useTap(onToggle?: () => void) {
 
 export function Lamp(props: LampProps) {
   const { id, drop, channel } = props
-  const { scene, lamps } = useStageLight()
-  const baked = use(loadBake(scene))
+  const { room, lamps } = useStageLight()
+  const baked = use(loadBake(room))
   const { mats, source } = useLampRig(props)
   const tap = useTap(props.onToggle)
   const group = useRef<Group>(null)
