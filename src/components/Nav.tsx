@@ -195,12 +195,6 @@ export function Nav() {
         dark ? 'on-natt bg-transparent text-kalk' : 'bg-kalk/92 text-black shadow-[0_1px_0_rgb(0_0_0/0.07)] backdrop-blur-md'
       }`}
     >
-      <a
-        href="#innehall"
-        className="absolute left-4 top-3 z-50 -translate-y-20 rounded bg-black px-4 py-2 text-kalk transition-transform duration-150 focus-visible:translate-y-0"
-      >
-        Hoppa till innehållet
-      </a>
       <div className="wrap flex h-[var(--nav-h)] items-center justify-between">
         <Link to="/" aria-label="Lågsol, till startsidan" className="-ml-1 px-1 py-2 text-[1.75rem]">
           <Logo lit={lit} />
