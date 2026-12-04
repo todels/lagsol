@@ -1,0 +1,84 @@
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { Footer } from './components/Footer'
+import { Logo } from './components/Logo'
+import { Nav } from './components/Nav'
+import { CartProvider } from './lib/cart'
+import { startSmoothScroll, scrollToTop } from './lib/scroll'
+import { setChrome, useMediaQuery, useReducedMotion } from './lib/ui'
+import Kassa from './pages/Kassa'
+import Lampor from './pages/Lampor'
+import NotFound from './pages/NotFound'
+import OmOss from './pages/OmOss'
+import Product from './pages/Product'
+import Start from './pages/Start'
+import Support from './pages/Support'
+import Varukorg from './pages/Varukorg'
+
+function DesktopOnly() {
+  return (
+    <main className="on-natt grid min-h-screen place-items-center bg-natt px-8 text-center text-kalk">
+      <div>
+        <Logo className="text-[2.75rem]" />
+        <p className="sr-only">Lågsol</p>
+        <h1 className="mx-auto mt-10 max-w-[18rem] text-[1.75rem] font-medium leading-tight tracking-[-0.02em]">Den här sidan är gjord för dator.</h1>
+        <p className="mt-4 text-[1.125rem] text-dim-natt">Öppna länken på en dator.</p>
+      </div>
+    </main>
+  )
+}
+
+function RouteEffects() {
+  const { pathname, hash } = useLocation()
+  const reduced = useReducedMotion()
+
+  useEffect(() => startSmoothScroll(reduced), [reduced])
+
+  useLayoutEffect(() => {
+    // The start page takes over the header while its dark hero is in view.
+    if (pathname !== '/') setChrome({ overNatt: false, lit: true })
+    if (!hash) scrollToTop()
+  }, [pathname, hash])
+
+  // After a navigation, keyboard and screen reader users continue from the top of the new page.
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    document.getElementById('innehall')?.focus({ preventScroll: true })
+  }, [pathname])
+
+  return null
+}
+
+function Site() {
+  return (
+    <CartProvider>
+      <RouteEffects />
+      <Nav />
+      <Routes>
+        <Route path="/" element={<Start />} />
+        <Route path="/lampor" element={<Lampor />} />
+        <Route path="/lampor/:id" element={<Product />} />
+        <Route path="/om-oss" element={<OmOss />} />
+        <Route path="/support" element={<Support />} />
+        <Route path="/varukorg" element={<Varukorg />} />
+        <Route path="/kassa" element={<Kassa />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+      <Footer />
+    </CartProvider>
+  )
+}
+
+export default function App() {
+  const desktop = useMediaQuery('(min-width: 1024px)')
+  if (!desktop) return <DesktopOnly />
+  return (
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || undefined}>
+      <Site />
+    </BrowserRouter>
+  )
+}

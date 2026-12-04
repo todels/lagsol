@@ -1,0 +1,390 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/familjen-grotesk/index.css';
+
+/* ------------------------------------------------------------------
+   Lågsol design tokens
+   Colour names follow the identity: Natt, Kalk, Sten, Bläck, Glöd, Mossa.
+------------------------------------------------------------------- */
+@theme {
+  --color-natt: #0e1114;
+  --color-natt-2: #171b1f;
+  --color-kalk: #eceeea;
+  --color-kalk-2: #f5f6f3;
+  --color-sten: #d5d8d2;
+  --color-sten-2: #c2c6bf;
+  --color-black: #1a1d1c; /* Bläck */
+  --color-dim: #565c58; /* muted text on Kalk, 6.0:1 */
+  --color-dim-natt: #a7ada8; /* muted text on Natt, 8.4:1 */
+  --color-glod: #e8a04b;
+  --color-glod-ink: #7a4a10; /* Glöd as text on Kalk, 6.3:1 */
+  --color-mossa: #3f4a3c;
+
+  --font-sans: 'Familjen Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+
+  --text-display: clamp(4rem, 6.4vw, 7.25rem);
+  --text-display--line-height: 0.94;
+  --text-display--letter-spacing: -0.035em;
+  --text-h1: clamp(3rem, 4.2vw, 4.5rem);
+  --text-h1--line-height: 1;
+  --text-h1--letter-spacing: -0.03em;
+  --text-h2: clamp(2rem, 2.7vw, 2.75rem);
+  --text-h2--line-height: 1.08;
+  --text-h2--letter-spacing: -0.022em;
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.012em;
+  --text-lead: 1.3125rem;
+  --text-lead--line-height: 1.45;
+  --text-lead--letter-spacing: -0.008em;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --radius-control: 4px;
+}
+
+:root {
+  --gutter: clamp(2rem, 4.5vw, 5.5rem);
+  --nav-h: 4.5rem;
+  color-scheme: light;
+}
+
+html {
+  background: var(--color-kalk);
+  color: var(--color-black);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100vh;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-variant-numeric: lining-nums;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--color-glod);
+  color: var(--color-natt);
+}
+
+/* Focus: one ring everywhere. Dark surfaces switch the colour through --ring. */
+:focus-visible {
+  outline: 2px solid var(--ring, var(--color-black));
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.on-natt {
+  --ring: var(--color-glod);
+}
+
+/* Layout helpers */
+.wrap {
+  width: 100%;
+  max-width: 1760px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(1rem, 1.6vw, 2rem);
+}
+.prose {
+  font-size: 1.125rem;
+  line-height: 1.62;
+  letter-spacing: -0.004em;
+}
+.prose p + p {
+  margin-top: 1.1em;
+}
+.tnum {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Links in running text */
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in oklch, currentColor 45%, transparent);
+  transition: text-decoration-color 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Underline that draws from the left, for navigation and list links */
+.draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: background-size 260ms var(--ease-out);
+  padding-bottom: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  a:hover > .draw,
+  button:hover > .draw,
+  .draw-host:hover .draw {
+    background-size: 100% 1px;
+  }
+}
+[aria-current='page'] > .draw {
+  background-size: 100% 1px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  height: 3.5rem;
+  padding-inline: 1.75rem;
+  border-radius: var(--radius-control);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    transform 140ms var(--ease-out);
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn-primary {
+  background: var(--color-black);
+  color: var(--color-kalk);
+}
+.btn-quiet {
+  border: 1px solid var(--color-sten-2);
+  color: var(--color-black);
+}
+.btn-light {
+  background: var(--color-kalk);
+  color: var(--color-natt);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    background: #303533;
+  }
+  .btn-quiet:hover {
+    border-color: var(--color-black);
+  }
+  .btn-light:hover {
+    background: #fff;
+  }
+}
+
+/* Page enter: opacity only, once per route */
+.page-enter {
+  animation: page-in 320ms var(--ease-out) both;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Cart count bump */
+@keyframes bump {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.bump {
+  animation: bump 420ms var(--ease-out);
+}
+
+/* Range input (colour temperature) */
+.kelvin {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  background: transparent;
+  cursor: pointer;
+}
+.kelvin::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #ffb46b 0%, #ffd2a1 45%, #fff1df 100%);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+.kelvin::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #ffb46b 0%, #ffd2a1 45%, #fff1df 100%);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+.kelvin::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--color-kalk-2);
+  border: 1.5px solid var(--color-black);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+  transition: transform 140ms var(--ease-out);
+}
+.kelvin::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-kalk-2);
+  border: 1.5px solid var(--color-black);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+}
+.kelvin:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+/* Accordion panel: grid rows animate height without measuring */
+.acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--ease-out);
+}
+.acc-panel[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+.acc-panel > div {
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s linear 320ms;
+}
+.acc-panel[data-open='true'] > div {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* Reduced motion: keep fades and colour, drop movement (tiered, not a kill switch) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  .btn:active {
+    transform: none;
+  }
+  .bump {
+    animation: none;
+  }
+  .draw {
+    transition-duration: 0.01ms;
+  }
+  .acc-panel {
+    transition-duration: 0.01ms;
+  }
+  .acc-panel > div {
+    transition-delay: 0s;
+  }
+  .page-enter {
+    animation-duration: 150ms;
+  }
+  .kelvin::-webkit-slider-thumb {
+    transition: none;
+  }
+}
+
+/* Cart notice: a transition, so a second click retargets instead of restarting */
+.notice {
+  transition:
+    opacity 280ms var(--ease-out),
+    transform 280ms var(--ease-out);
+}
+@starting-style {
+  .notice {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes price-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notice {
+    transition: opacity 150ms ease;
+  }
+  @starting-style {
+    .notice {
+      transform: none;
+    }
+  }
+}
+
+@keyframes cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(300%);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Hero frame. --open runs from 0 (a framed picture under the header,
+   with the page's gutters around it) to 1 (the whole screen). Only
+   clip-path and transform change, so the 3D canvas is never resized.
+------------------------------------------------------------------- */
+.hero {
+  --open: 0;
+  --closed: calc(1 - var(--open));
+  --pad-bottom: calc(var(--gutter) * 0.62);
+}
+.hero-frame {
+  clip-path: inset(
+    calc(var(--closed) * var(--nav-h)) calc(var(--closed) * var(--gutter)) calc(var(--closed) * var(--pad-bottom)) calc(var(--closed) * var(--gutter)) round
+      calc(var(--closed) * 5px)
+  );
+}
+.hero-copy {
+  transform: translate(calc(var(--closed) * 2.75rem), calc(var(--closed) * -1 * (var(--pad-bottom) - 0.75rem)));
+}
+.hero-cue {
+  transform: translate(calc(var(--closed) * -2.75rem), calc(var(--closed) * -1 * var(--pad-bottom)));
+}
+
