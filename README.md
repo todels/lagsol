@@ -29,7 +29,7 @@ BAKE=draft npm run bake    # snabb och kornig version att prova med
 
 **Vercel.** Importera mappen som ett projekt. `vercel.json` anger byggkommando, mappen `dist` och att alla adresser ska gå till `index.html`.
 
-**GitHub Pages.** Lägg mappen i ett GitHub-repo med huvudgrenen `main`, och välj "GitHub Actions" som källa under Settings → Pages. Arbetsflödet i `.github/workflows/pages.yml` bygger med rätt bassökväg (`/<repo>/`) och kopierar `index.html` till `404.html`, så att djuplänkar som `/lampor/stam` fungerar.
+**GitHub Pages.** Varje push till `main` bygger och publicerar sidan genom arbetsflödet i `.github/workflows/pages.yml`. Det bygger med rätt bassökväg (`/<repo>/`) och ger varje sida en egen fil, så att direktlänkar som `/lampor/stam` fungerar.
 
 ## Mappar
 
