@@ -38,6 +38,7 @@ BAKE=draft npm run bake    # snabb och kornig version att prova med
 - `src/lib` – produktdata, varukorg, skroll, hämtning av ljusfilerna
 - `src/three` – 3D-vyerna
   - `shapes/` – lampornas och rummens geometri, delad med ljusberäkningen
+  - `Views.tsx` – de tre stående 3D-vyerna, som byggs en gång och flyttas mellan sidorna
   - `Stage.tsx` – duken, kameran och efterbehandlingen
   - `Room.tsx`, `Lamp.tsx` – rummet och lamporna
   - `Reflections.tsx`, `Orbit.tsx` – speglingar och vridning av vyn
