@@ -11,7 +11,7 @@ export default function NotFound() {
         <Link to="/lampor" className="btn btn-primary">
           Se lamporna
         </Link>
-        <Link to="/" className="btn btn-quiet">
+        <Link to="/hem" className="btn btn-quiet">
           Till startsidan
         </Link>
       </div>

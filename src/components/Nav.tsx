@@ -196,7 +196,7 @@ export function Nav() {
       }`}
     >
       <div className="wrap flex h-[var(--nav-h)] items-center justify-between">
-        <Link to="/" aria-label="Lågsol, till startsidan" className="-ml-1 px-1 py-2 text-[1.75rem]">
+        <Link to="/hem" aria-label="Lågsol, till startsidan" className="-ml-1 px-1 py-2 text-[1.75rem]">
           <Logo lit={lit} />
         </Link>
         <nav aria-label="Huvudmeny" className="flex items-center gap-9 text-[1.0625rem]">

@@ -1,0 +1,88 @@
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { startPreload, useLoadProgress } from '../lib/preload'
+
+const Warmup = lazy(() => import('../three/Warmup'))
+
+/** What the wait is called, in the order the bar passes them. */
+const STAGES: [number, string][] = [
+  [0.25, 'Drar för gardinerna'],
+  [0.5, 'Skruvar i glödlamporna'],
+  [0.75, 'Putsar mässingen'],
+  [1, 'Tänder lamporna'],
+]
+
+/**
+ * The entry page: two choices. The site itself is already mounted behind it and loads while the
+ * visitor is here, so "Besök hemsidan" opens a finished page. If it is pressed before everything
+ * is in, a progress bar takes the visitor the rest of the way.
+ */
+export function Hub({ leaving }: { leaving: boolean }) {
+  const navigate = useNavigate()
+  const progress = useLoadProgress()
+  const ready = progress >= 1
+  const [waiting, setWaiting] = useState(false)
+
+  useEffect(() => startPreload(), [])
+
+  useEffect(() => {
+    if (!waiting || !ready) return
+    // A short beat at 100 %, so the bar is seen to finish.
+    const t = window.setTimeout(() => navigate('/hem'), 350)
+    return () => window.clearTimeout(t)
+  }, [waiting, ready, navigate])
+
+  const percent = Math.round(progress * 100)
+  const stage = ready ? 'Välkommen in' : (STAGES.find(([limit]) => progress < limit) ?? STAGES[STAGES.length - 1])[1]
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] grid place-items-center bg-kalk transition-opacity duration-500"
+      style={{ opacity: leaving ? 0 : 1, pointerEvents: leaving ? 'none' : undefined }}
+      aria-hidden={leaving || undefined}
+    >
+      <main className="w-[min(34rem,calc(100vw-4rem))]">
+        <h1 className="sr-only">Välj vart du vill gå</h1>
+        <div className="grid grid-cols-2 gap-3">
+          <button type="button" className="btn btn-primary h-16 text-[1.125rem]" aria-busy={waiting && !ready} onClick={() => (ready ? navigate('/hem') : setWaiting(true))}>
+            Besök hemsidan
+          </button>
+          <button type="button" className="btn btn-quiet h-16 text-[1.125rem] disabled:cursor-not-allowed disabled:opacity-45" disabled>
+            Fyll i enkäten
+          </button>
+        </div>
+
+        <div className="mt-8 h-12 transition-opacity duration-300" style={{ opacity: waiting ? 1 : 0 }} aria-hidden={!waiting}>
+          <div className="flex items-baseline justify-between text-dim">
+            <p aria-live="polite">{waiting ? `${stage}…` : ''}</p>
+            <p className="tnum text-black">{percent} %</p>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Laddar hemsidan"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percent}
+            className="mt-3 h-[3px] overflow-hidden rounded-full bg-sten"
+          >
+            <div className="h-full origin-left rounded-full bg-glod transition-transform duration-500 ease-[var(--ease-out)]" style={{ transform: `scaleX(${progress})` }} />
+          </div>
+        </div>
+      </main>
+      {!leaving && (
+        <Suspense fallback={null}>
+          <WarmWhenHeroIsUp progress={progress} />
+        </Suspense>
+      )}
+    </div>
+  )
+}
+
+/** The other views are drawn once the 3D code is in, so they queue up behind the hero and not in front of it. */
+function WarmWhenHeroIsUp({ progress }: { progress: number }) {
+  const [go, setGo] = useState(false)
+  useEffect(() => {
+    if (progress > 0.25) setGo(true)
+  }, [progress])
+  return go ? <Warmup /> : null
+}

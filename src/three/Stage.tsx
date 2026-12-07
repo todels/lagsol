@@ -17,6 +17,13 @@ import { Room } from './Room'
    brightest thing in the room.
 ------------------------------------------------------------------- */
 const MAX_DPR = 1.5
+/** The most pixels a view is drawn with. Above this the picture is drawn smaller and scaled up: a large or dense screen would otherwise cost several times more per frame for a difference that is hard to see. */
+const PIXEL_BUDGET = 2.3e6
+
+function pixelRatio(low: boolean) {
+  const fits = Math.sqrt((low ? 1.3e6 : PIXEL_BUDGET) / (window.innerWidth * window.innerHeight))
+  return Math.max(0.7, Math.min(low ? 1 : MAX_DPR, window.devicePixelRatio || 1, fits))
+}
 
 type StageProps = {
   room: RoomId
@@ -111,7 +118,7 @@ function slowGraphics() {
 
 export function Stage({ room, children, fov, position, lookAt, focus, blur = 2.4, probe, onReady, className }: StageProps) {
   const [low, setLow] = useState(slowGraphics)
-  const dpr = low ? 1 : Math.min(window.devicePixelRatio || 1, MAX_DPR)
+  const dpr = pixelRatio(low)
   const goLow = useCallback(() => setLow(true), [])
   const light = useMemo<StageLightValue>(
     () => ({ bake: { value: [DUSK.clone(), new Color(0, 0, 0), new Color(0, 0, 0), new Color(0, 0, 0)] }, room, lamps: new Set(), stale: { current: true } }),

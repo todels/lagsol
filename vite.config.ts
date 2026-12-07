@@ -15,7 +15,7 @@ function preload3d(): Plugin {
         .filter((c) => c.type === 'chunk' && (c.name === 'three' || c.name === 'stages'))
         .map((c) => c.fileName)
       if (!files.length) return html
-      const code = `(function(){var b=${JSON.stringify(process.env.BASE_PATH ?? '/')},p=location.pathname;if(p.indexOf(b)===0)p='/'+p.slice(b.length);if(p==='/'||/^\\/lampor\\/[a-z]+\\/?$/.test(p)){${JSON.stringify(files)}.forEach(function(f){var l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=b+f;document.head.appendChild(l)})}})()`
+      const code = `(function(){var b=${JSON.stringify(process.env.BASE_PATH ?? '/')},p=location.pathname;if(p.indexOf(b)===0)p='/'+p.slice(b.length);if(p==='/'||/^\\/hem\\/?$/.test(p)||/^\\/lampor\\/[a-z]+\\/?$/.test(p)){${JSON.stringify(files)}.forEach(function(f){var l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=b+f;document.head.appendChild(l)})}})()`
       return html.replace('</title>', `</title>\n    <script>${code}</script>`)
     },
   }

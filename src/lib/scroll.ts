@@ -22,6 +22,16 @@ export function startSmoothScroll(reduced: boolean) {
   }
 }
 
+/** Holds the page still, for as long as something lies over it. */
+export function lockScroll(locked: boolean) {
+  document.documentElement.style.overflow = locked ? 'hidden' : ''
+  if (locked) lenis?.stop()
+  else {
+    lenis?.start()
+    ScrollTrigger.refresh()
+  }
+}
+
 export function scrollToTop() {
   if (lenis) lenis.scrollTo(0, { immediate: true, force: true })
   window.scrollTo(0, 0)

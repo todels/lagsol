@@ -4,7 +4,7 @@
 import { cpSync, mkdirSync } from 'node:fs'
 import { products } from '../src/lib/products.ts'
 
-const routes = ['lampor', ...products.map((p) => `lampor/${p.id}`), 'om-oss', 'support', 'varukorg', 'kassa']
+const routes = ['hem', 'lampor', ...products.map((p) => `lampor/${p.id}`), 'om-oss', 'support', 'varukorg', 'kassa']
 for (const route of routes) {
   mkdirSync(`dist/${route}`, { recursive: true })
   cpSync('dist/index.html', `dist/${route}/index.html`)

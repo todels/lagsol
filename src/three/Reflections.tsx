@@ -15,13 +15,13 @@ export function Reflections({ probe }: { probe: [number, number, number] }) {
   const scene = useThree((s) => s.scene)
   const { lamps, stale } = useStageLight()
   const rig = useMemo(() => {
-    const target = new WebGLCubeRenderTarget(256, { type: HalfFloatType })
+    const target = new WebGLCubeRenderTarget(128, { type: HalfFloatType })
     const camera = new CubeCamera(0.05, 30, target)
     // Layer 1 holds what only the reflections see: the window and the far walls.
     camera.layers.enable(1)
     return { target, camera }
   }, [])
-  const run = useRef({ tick: 0, owed: true })
+  const run = useRef({ last: 0, owed: true })
 
   useEffect(() => {
     scene.environment = rig.target.texture
@@ -48,16 +48,19 @@ export function Reflections({ probe }: { probe: [number, number, number] }) {
   useFrame(() => {
     const r = run.current
     if (stale.current) {
-      // While a lamp is fading, every third frame is enough.
-      if (r.tick % 3 === 0) capture()
-      r.tick += 1
+      // While a lamp is fading or the hero is being scrolled, a few captures a second are enough.
+      const now = performance.now()
+      if (now - r.last > 220) {
+        capture()
+        r.last = now
+      }
       r.owed = true
       stale.current = false
       invalidate()
     } else if (r.owed) {
       capture()
       r.owed = false
-      r.tick = 0
+      r.last = performance.now()
     }
   })
 

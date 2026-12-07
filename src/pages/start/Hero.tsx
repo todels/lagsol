@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { StageFrame } from '../../components/StageFrame'
 import { fetchLight, fetchLightWhenIdle } from '../../lib/light'
 import { POSTERS } from '../../lib/posters'
+import { markLoaded } from '../../lib/preload'
 import { ScrollTrigger } from '../../lib/scroll'
 import { setChrome, useReducedMotion } from '../../lib/ui'
 
@@ -96,6 +97,7 @@ export function Hero() {
                 reduced={reduced}
                 onReady={() => {
                   onReady()
+                  markLoaded('hero')
                   fetchLightWhenIdle('trio')
                 }}
               />

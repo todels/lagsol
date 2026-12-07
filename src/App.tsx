@@ -1,11 +1,12 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { Footer } from './components/Footer'
 import { Logo } from './components/Logo'
 import { Nav } from './components/Nav'
 import { CartProvider } from './lib/cart'
-import { startSmoothScroll, scrollToTop } from './lib/scroll'
+import { lockScroll, scrollToTop, startSmoothScroll } from './lib/scroll'
 import { setChrome, useMediaQuery, useReducedMotion } from './lib/ui'
+import { Hub } from './pages/Hub'
 import Kassa from './pages/Kassa'
 import Lampor from './pages/Lampor'
 import NotFound from './pages/NotFound'
@@ -28,6 +29,8 @@ function DesktopOnly() {
   )
 }
 
+const isHome = (pathname: string) => pathname === '/' || pathname === '/hem'
+
 function RouteEffects() {
   const { pathname, hash } = useLocation()
   const reduced = useReducedMotion()
@@ -36,9 +39,15 @@ function RouteEffects() {
 
   useLayoutEffect(() => {
     // The start page takes over the header while its dark hero is in view.
-    if (pathname !== '/') setChrome({ overNatt: false, lit: true })
+    if (!isHome(pathname)) setChrome({ overNatt: false, lit: true })
     if (!hash) scrollToTop()
   }, [pathname, hash])
+
+  // While the entry page lies over the site, the site behind it does not scroll.
+  useEffect(() => {
+    lockScroll(pathname === '/')
+    return () => lockScroll(false)
+  }, [pathname, reduced])
 
   // After a navigation, keyboard and screen reader users continue from the top of the new page.
   const first = useRef(true)
@@ -54,21 +63,39 @@ function RouteEffects() {
 }
 
 function Site() {
+  const { pathname } = useLocation()
+  const atHub = pathname === '/'
+  // The entry page stays mounted for the moment it takes to fade away.
+  const [hub, setHub] = useState(atHub)
+  useEffect(() => {
+    if (atHub) return setHub(true)
+    const t = window.setTimeout(() => setHub(false), 600)
+    return () => window.clearTimeout(t)
+  }, [atHub])
+
   return (
     <CartProvider>
       <RouteEffects />
-      <Nav />
-      <Routes>
-        <Route path="/" element={<Start />} />
-        <Route path="/lampor" element={<Lampor />} />
-        <Route path="/lampor/:id" element={<Product />} />
-        <Route path="/om-oss" element={<OmOss />} />
-        <Route path="/support" element={<Support />} />
-        <Route path="/varukorg" element={<Varukorg />} />
-        <Route path="/kassa" element={<Kassa />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-      <Footer />
+      {/* "/" is the entry page over the start page, "/hem" the start page itself. Both show the same
+          mounted start page, so what loaded behind the entry page is what the visitor walks into. */}
+      <div inert={atHub}>
+        <Nav />
+        {isHome(pathname) ? (
+          <Start />
+        ) : (
+          <Routes>
+            <Route path="/lampor" element={<Lampor />} />
+            <Route path="/lampor/:id" element={<Product />} />
+            <Route path="/om-oss" element={<OmOss />} />
+            <Route path="/support" element={<Support />} />
+            <Route path="/varukorg" element={<Varukorg />} />
+            <Route path="/kassa" element={<Kassa />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        )}
+        <Footer />
+      </div>
+      {hub && <Hub leaving={!atHub} />}
     </CartProvider>
   )
 }
