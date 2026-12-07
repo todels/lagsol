@@ -1,5 +1,6 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { SURVEY_URL } from '../lib/study'
+import { assignSurvey, useSurveyUrl } from '../lib/study'
 
 const look =
   'fixed bottom-5 right-[var(--gutter)] z-50 inline-flex h-11 items-center gap-2.5 rounded-full bg-kalk-2 pl-5 pr-4 text-small text-black shadow-[0_8px_24px_-8px_rgb(0_0_0/0.35),0_0_0_1px_rgb(0_0_0/0.08)] transition-transform duration-200 ease-[var(--ease-out)] hover:-translate-y-0.5'
@@ -15,6 +16,8 @@ const Arrow = () => (
  * not to Lågsol, and is drawn to look apart from the site: a floating pill, which the site has none of.
  */
 export function SurveyLink() {
+  const survey = useSurveyUrl()
+  useEffect(() => assignSurvey(), [])
   const label = (
     <>
       <span>
@@ -26,8 +29,8 @@ export function SurveyLink() {
   // Its own landmark, so that it is not loose content outside the page's regions.
   return (
     <aside aria-label="Undersökningen">
-      {SURVEY_URL ? (
-        <a href={SURVEY_URL} className={look}>
+      {survey ? (
+        <a href={survey} className={look}>
           {label}
         </a>
       ) : (

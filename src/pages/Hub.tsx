@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { startPreload, useLoadProgress } from '../lib/preload'
-import { SURVEY_URL } from '../lib/study'
+import { assignSurvey, useSurveyUrl } from '../lib/study'
 
 const Warmup = lazy(() => import('../three/Warmup'))
 
@@ -25,6 +25,10 @@ export function Hub({ leaving }: { leaving: boolean }) {
   const [waiting, setWaiting] = useState(false)
 
   useEffect(() => startPreload(), [])
+
+  // Which of the two surveys this visitor gets is settled here, on arrival.
+  const survey = useSurveyUrl()
+  useEffect(() => assignSurvey(), [])
 
   useEffect(() => {
     if (!waiting || !ready) return
@@ -52,8 +56,8 @@ export function Hub({ leaving }: { leaving: boolean }) {
           <button type="button" className="btn btn-primary h-16 text-[1.125rem]" aria-busy={waiting && !ready} onClick={() => (ready ? navigate('/hem') : setWaiting(true))}>
             Besök hemsidan
           </button>
-          {SURVEY_URL ? (
-            <a href={SURVEY_URL} className="btn btn-quiet h-16 text-[1.125rem]">
+          {survey ? (
+            <a href={survey} className="btn btn-quiet h-16 text-[1.125rem]">
               Fyll i enkäten
             </a>
           ) : (
