@@ -95,6 +95,8 @@ function Lens({ fov, position, lookAt }: { fov: number; position: [number, numbe
   return null
 }
 
+const RESIZE = { scroll: false, debounce: 0 }
+
 let slow: boolean | undefined
 
 /**
@@ -138,6 +140,8 @@ export function Stage({ room, children, fov, position, lookAt, focus, blur = 2.4
       flat
       frameloop="demand"
       dpr={dpr}
+      // The view takes a new size the moment its element does. The default waits until scrolling has stopped, which leaves a view that is moved into the page mid-scroll at the size it was parked at.
+      resize={RESIZE}
       gl={{ antialias: false, stencil: false, powerPreference: 'high-performance' }}
       camera={{ fov, near: 0.1, far: 40, position }}
     >

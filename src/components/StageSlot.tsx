@@ -24,18 +24,22 @@ export function StageSlot({
   attach?: boolean
 }) {
   const slot = useRef<HTMLDivElement>(null)
-  // A view that has just been moved in needs a few frames to redraw at its new size.
+  // A view that has just been moved in is still the size it was parked at. It is shown once it has taken the slot's size and drawn at it.
   const [settled, setSettled] = useState(false)
   const [slow, setSlow] = useState(false)
 
   useLayoutEffect(() => {
     if (!attach || !slot.current) return
+    const place = slot.current
+    const host = viewHost(view)
     wantView(view)
-    slot.current.appendChild(viewHost(view))
-    let left = 3
+    place.appendChild(host)
+    let drawn = 0
     let frame = requestAnimationFrame(function wait() {
-      left -= 1
-      if (left > 0) frame = requestAnimationFrame(wait)
+      const canvas = host.querySelector('canvas')
+      const fits = canvas !== null && Math.abs(canvas.clientWidth - place.clientWidth) <= 2 && Math.abs(canvas.clientHeight - place.clientHeight) <= 2
+      drawn = fits ? drawn + 1 : 0
+      if (drawn < 2) frame = requestAnimationFrame(wait)
       else setSettled(true)
     })
     return () => {
