@@ -13,10 +13,11 @@ const SURVEYS = [
 ]
 
 /** Address of the service that hands out a version. While this is empty no survey is offered at all. */
-const ASSIGN_URL = ''
+const ASSIGN_URL = 'https://script.google.com/macros/s/AKfycbwPZIke0eWLj7Aay00rhwiEgzLRi_ruAgHlbWR0ARtZ6o8HVi2OUDHtDxYcuk8s7zQ4aw/exec'
 
 const KEY = 'lagsol.enkat'
-const WAIT_MS = 6000
+/** The service can take a few seconds to wake. The visitor is reading the entry page meanwhile, so there is time. */
+const WAIT_MS = 15000
 
 /** Only the two known surveys are ever linked to, whatever the service or the storage says. */
 const known = (url: unknown) => {
