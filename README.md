@@ -29,7 +29,7 @@ BAKE=draft npm run bake    # snabb och kornig version att prova med
 
 **Vercel.** Importera mappen som ett projekt. `vercel.json` anger byggkommando, mappen `dist` och att alla adresser ska gå till `index.html`.
 
-**GitHub Pages.** Varje push till `main` bygger och publicerar sidan genom arbetsflödet i `.github/workflows/pages.yml`. Det bygger med rätt bassökväg (`/<repo>/`) och ger varje sida en egen fil, så att direktlänkar som `/lampor/stam` fungerar.
+**GitHub Pages.** Varje push till `main` bygger och publicerar sidan genom arbetsflödet i `.github/workflows/pages.yml`. Sajten ligger på en egen domän (`www.lagsol.com`, inställd under Settings → Pages) och byggs därför för roten. Varje sida får en egen fil, så att direktlänkar som `/lampor/stam` fungerar.
 
 ## Mappar
 

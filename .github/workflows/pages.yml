@@ -24,10 +24,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # The site is served from https://<user>.github.io/<repository>/
+      # The site has its own domain, so it is served from the root.
       - run: npm run build:pages
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/
+          BASE_PATH: /
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
