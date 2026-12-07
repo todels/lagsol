@@ -23,13 +23,18 @@ export function SurveyLink() {
       <Arrow />
     </>
   )
-  return SURVEY_URL ? (
-    <a href={SURVEY_URL} className={look}>
-      {label}
-    </a>
-  ) : (
-    <Link to="/" className={look}>
-      {label}
-    </Link>
+  // Its own landmark, so that it is not loose content outside the page's regions.
+  return (
+    <aside aria-label="Undersökningen">
+      {SURVEY_URL ? (
+        <a href={SURVEY_URL} className={look}>
+          {label}
+        </a>
+      ) : (
+        <Link to="/" className={look}>
+          {label}
+        </Link>
+      )}
+    </aside>
   )
 }
