@@ -3,8 +3,8 @@ import { useSyncExternalStore } from 'react'
 /* ------------------------------------------------------------------
    The survey. There are two versions, and each visitor is given one.
    Which one is decided by a small service that counts the answers to
-   both and hands the next visitor the one that is behind, so the two
-   stay even. The choice is kept for as long as the tab is open, so a
+   both and answers with the address of the one that is behind, so the
+   two stay even. The choice is kept for as long as the tab is open, so a
    visitor always comes back to the same version.
 ------------------------------------------------------------------- */
 const SURVEYS = [
@@ -18,23 +18,28 @@ const ASSIGN_URL = ''
 const KEY = 'lagsol.enkat'
 const WAIT_MS = 6000
 
+/** Only the two known surveys are ever linked to, whatever the service or the storage says. */
+const known = (url: unknown) => {
+  const plain = typeof url === 'string' ? url.split('?')[0] : ''
+  return SURVEYS.includes(plain) ? plain : null
+}
+
 const stored = () => {
   try {
-    const n = Number(sessionStorage.getItem(KEY))
-    return n === 1 || n === 2 ? n : null
+    return known(sessionStorage.getItem(KEY))
   } catch {
     return null
   }
 }
 
-let version: number | null = stored()
+let version: string | null = stored()
 let asked = false
 const listeners = new Set<() => void>()
 
-function settle(n: number) {
-  version = n
+function settle(url: string) {
+  version = url
   try {
-    sessionStorage.setItem(KEY, String(n))
+    sessionStorage.setItem(KEY, url)
   } catch {
     // Without storage the choice still holds until the page is reloaded.
   }
@@ -49,12 +54,13 @@ export function assignSurvey() {
   const timer = window.setTimeout(() => timeout.abort(), WAIT_MS)
   fetch(ASSIGN_URL, { signal: timeout.signal })
     .then((res) => res.json())
-    .then((answer: { group?: unknown }) => {
-      if (answer.group !== 1 && answer.group !== 2) throw new Error('no version in the answer')
-      settle(answer.group)
+    .then((answer: { url?: unknown }) => {
+      const url = known(answer.url)
+      if (!url) throw new Error('no known survey in the answer')
+      settle(url)
     })
     // If the service cannot be reached the visitor still gets a survey: one of the two, by chance.
-    .catch(() => settle(Math.random() < 0.5 ? 1 : 2))
+    .catch(() => settle(SURVEYS[Math.random() < 0.5 ? 0 : 1]))
     .finally(() => window.clearTimeout(timer))
 }
 
@@ -65,6 +71,6 @@ const subscribe = (l: () => void) => {
 
 /** The address of this visitor's survey, or null while it is not known (or while no survey is offered). */
 export function useSurveyUrl() {
-  const n = useSyncExternalStore(subscribe, () => version)
-  return ASSIGN_URL && n ? SURVEYS[n - 1] : null
+  const url = useSyncExternalStore(subscribe, () => version)
+  return ASSIGN_URL ? url : null
 }
