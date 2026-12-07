@@ -15,6 +15,12 @@ const SURVEYS = [
 /** Address of the service that hands out a version. While this is empty no survey is offered at all. */
 const ASSIGN_URL = 'https://script.google.com/macros/s/AKfycbwPZIke0eWLj7Aay00rhwiEgzLRi_ruAgHlbWR0ARtZ6o8HVi2OUDHtDxYcuk8s7zQ4aw/exec'
 
+/** Whether a version is handed out at all. */
+export const surveyOffered = Boolean(ASSIGN_URL)
+
+/** The second version comes with one more line on the entry page, read before the site is seen. */
+export const informed = (url: string | null) => url === SURVEYS[1]
+
 const KEY = 'lagsol.enkat'
 /** The service can take a few seconds to wake. The visitor is reading the entry page meanwhile, so there is time. */
 const WAIT_MS = 15000
