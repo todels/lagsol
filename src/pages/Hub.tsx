@@ -52,9 +52,8 @@ export function Hub({ leaving }: { leaving: boolean }) {
     >
       <main className="w-[min(34rem,calc(100vw-4rem))]">
         <h1 className="text-h1">Välkommen!</h1>
-        <p className="mt-6 text-lead text-dim">
-          Vi gör en undersökning om hur webbplatser upplevs. Titta runt på hemsidan fritt, så länge du vill. Vi är nyfikna på vad du tycker, och det berättar du sedan i enkäten.
-        </p>
+        <p className="mt-6 text-lead text-dim">Vi gör en undersökning om hur webbplatser upplevs. Vi är nyfikna på vad du tycker, och det berättar du i enkäten efteråt.</p>
+        <p className="mt-4 text-lead">Gå först igenom hela hemsidan: skrolla hela vägen ner på startsidan och öppna alla sidor och alla tre lamporna. Ta den tid du vill.</p>
         <p className="mt-4 text-dim">Allt tar ungefär 10 minuter.</p>
         <div className="mt-10 grid grid-cols-2 gap-3">
           <button type="button" className="btn btn-primary h-16 text-[1.125rem]" aria-busy={waiting && !ready} onClick={() => (ready ? navigate('/hem') : setWaiting(true))}>
