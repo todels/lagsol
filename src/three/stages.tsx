@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
-import { invalidate, useFrame, useThree } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { Vector3, type PerspectiveCamera } from 'three'
 import { KELVIN_DEFAULT, products, type Finish, type LampId } from '../lib/products'
 import { Lamp } from './Lamp'
@@ -18,12 +18,21 @@ const finishOf = (id: LampId, colour: number): Finish => products.find((p) => p.
 ------------------------------------------------------------------- */
 const HERO_FROM = new Vector3(-0.42, 0.985, 1.25)
 const HERO_TO = new Vector3(-0.32, 0.955, 0.92)
+const HERO_START: [number, number, number] = [HERO_FROM.x, HERO_FROM.y, HERO_FROM.z]
 const HERO_LOOK: [number, number, number] = [-0.35, 0.93, -0.95]
 const HERO_FOCUS: [number, number, number] = [0, BENCH_TOP + 0.2, -0.94]
 const DAGG_PROBE: [number, number, number] = [0, BENCH_TOP + 0.26, -0.94]
 
-function HeroRig({ progressRef, wakeRef, powerRef, reduced }: { progressRef: RefObject<number>; wakeRef: RefObject<(() => void) | null>; powerRef: RefObject<number>; reduced: boolean }) {
+type HeroLink = {
+  progressRef: RefObject<number>
+  wakeRef: RefObject<(() => void) | null>
+  /** Set by the page when it has just been opened: go to the scroll position at once, without easing. */
+  jumpRef: RefObject<boolean>
+}
+
+function HeroRig({ progressRef, wakeRef, jumpRef, powerRef, reduced }: HeroLink & { powerRef: RefObject<number>; reduced: boolean }) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera
+  const invalidate = useThree((s) => s.invalidate)
   const eased = useRef(-1)
   // The page tells the scene when the scroll position has changed.
   useEffect(() => {
@@ -31,10 +40,11 @@ function HeroRig({ progressRef, wakeRef, powerRef, reduced }: { progressRef: Ref
     return () => {
       wakeRef.current = null
     }
-  }, [wakeRef])
+  }, [wakeRef, invalidate])
   useFrame((_, delta) => {
     const target = reduced ? 1 : (progressRef.current ?? 0)
-    if (eased.current < 0) eased.current = target
+    if (eased.current < 0 || jumpRef.current) eased.current = target
+    jumpRef.current = false
     const diff = target - eased.current
     if (Math.abs(diff) > 0.0005) {
       eased.current += diff * (1 - Math.exp(-Math.min(delta, 1 / 30) * 6))
@@ -51,12 +61,12 @@ function HeroRig({ progressRef, wakeRef, powerRef, reduced }: { progressRef: Ref
   return null
 }
 
-export function HeroStage({ progressRef, wakeRef, reduced, onReady }: { progressRef: RefObject<number>; wakeRef: RefObject<(() => void) | null>; reduced: boolean; onReady?: () => void }) {
+export function HeroStage({ progressRef, wakeRef, jumpRef, reduced, onReady }: HeroLink & { reduced: boolean; onReady?: () => void }) {
   const power = useRef(reduced ? 1 : 0)
   const lamp = buildRoom('dagg').lamps[0]
   return (
-    <Stage room="dagg" fov={30} position={[HERO_FROM.x, HERO_FROM.y, HERO_FROM.z]} lookAt={HERO_LOOK} focus={HERO_FOCUS} blur={3} probe={DAGG_PROBE} onReady={onReady}>
-      <HeroRig progressRef={progressRef} wakeRef={wakeRef} powerRef={power} reduced={reduced} />
+    <Stage room="dagg" fov={30} position={HERO_START} lookAt={HERO_LOOK} focus={HERO_FOCUS} blur={3} probe={DAGG_PROBE} onReady={onReady}>
+      <HeroRig progressRef={progressRef} wakeRef={wakeRef} jumpRef={jumpRef} powerRef={power} reduced={reduced} />
       <Lamp id="dagg" channel={1} finish={finishOf('dagg', 0)} on kelvin={KELVIN_DEFAULT} powerRef={power} reduced={reduced} position={lamp.position} />
     </Stage>
   )
@@ -66,12 +76,14 @@ export function HeroStage({ progressRef, wakeRef, reduced, onReady }: { progress
    Line-up: all three lamps in one room. `active` lights one, null lights all.
 ------------------------------------------------------------------- */
 const LINEUP_LOOK: [number, number, number] = [0.05, 1.02, -0.8]
+const LINEUP_CAMERA: [number, number, number] = [-1.15, 1.2, 6.3]
+const LINEUP_PROBE: [number, number, number] = [0.1, 1.15, -0.5]
 const LINEUP_COLOUR: Record<LampId, number> = { dagg: 1, stam: 2, kupa: 1 }
 
 export function LineupStage({ active, reduced, onReady }: { active: LampId | null; reduced: boolean; onReady?: () => void }) {
   const def = buildRoom('trio')
   return (
-    <Stage room="trio" fov={21} position={[-1.15, 1.2, 6.3]} lookAt={LINEUP_LOOK} focus={LINEUP_LOOK} blur={0} probe={[0.1, 1.15, -0.5]} onReady={onReady}>
+    <Stage room="trio" fov={21} position={LINEUP_CAMERA} lookAt={LINEUP_LOOK} focus={LINEUP_LOOK} blur={0} probe={LINEUP_PROBE} onReady={onReady}>
       {def.lamps.map((lamp, i) => (
         <Lamp
           key={lamp.id}
@@ -148,8 +160,8 @@ export function ProductStage({ id, finish, on, kelvin, reduced, label, onToggle,
     const from = c.getAzimuthalAngle()
     const to = Math.min(Math.max(from + step, c.minAzimuthAngle), c.maxAzimuthAngle)
     c.object.position.sub(c.target).applyAxisAngle(UP_AXIS, to - from).add(c.target)
+    // The controls notice the move and ask for the redraw themselves.
     c.update()
-    invalidate()
     onInteract?.()
   }
 
@@ -162,8 +174,9 @@ export function ProductStage({ id, finish, on, kelvin, reduced, label, onToggle,
       className="on-natt absolute inset-0 outline-offset-[-6px]"
       style={{ cursor: grabbing ? 'grabbing' : 'grab', touchAction: 'pan-y' }}
     >
-      <Stage key={id} room={id} fov={shot.fov} position={shot.camera} lookAt={shot.target} focus={centre} blur={id === 'dagg' ? 2.6 : 1.6} probe={centre} onReady={onReady}>
-        <Lamp id={id} channel={1} finish={finish} on={on} kelvin={kelvin} reduced={reduced} position={lamp.position} drop={lamp.drop} onToggle={onToggle} />
+      {/* The stage stays when the lamp changes: only what is in the room is exchanged. */}
+      <Stage room={id} fov={shot.fov} position={shot.camera} lookAt={shot.target} focus={centre} blur={id === 'dagg' ? 2.6 : 1.6} probe={centre} onReady={onReady}>
+        <Lamp key={id} id={id} channel={1} finish={finish} on={on} kelvin={kelvin} reduced={reduced} position={lamp.position} drop={lamp.drop} onToggle={onToggle} />
         <Orbit
           controlsRef={controls}
           target={shot.target}

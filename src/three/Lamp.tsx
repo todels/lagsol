@@ -1,5 +1,5 @@
 import { use, useEffect, useMemo, useRef, type RefObject } from 'react'
-import { invalidate, useFrame, type ThreeEvent } from '@react-three/fiber'
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { Color, DoubleSide, LinearSRGBColorSpace, MeshPhysicalMaterial, MeshStandardMaterial, Vector2, type Group, type Material, type PointLight, type Texture } from 'three'
 import type { Finish, LampId } from '../lib/products'
 import { loadBake, ringLight, useStageLight, vertexLight, withBakedLight } from './bake'
@@ -53,6 +53,8 @@ export type LampProps = {
 
 function useLampRig({ id, finish, on, kelvin, channel, powerRef, reduced }: LampProps) {
   const { bake, stale } = useStageLight()
+  // Only this lamp's own view is asked to redraw, not every view on the page.
+  const invalidate = useThree((s) => s.invalidate)
 
   const mats = useMemo(() => {
     const coat = lacquer()
@@ -125,7 +127,7 @@ function useLampRig({ id, finish, on, kelvin, channel, powerRef, reduced }: Lamp
   // A discrete change (switch, slider, colour) asks for a frame; the frame loop below keeps asking until it has settled.
   useEffect(() => {
     invalidate()
-  }, [on, kelvin, finish, reduced])
+  }, [invalidate, on, kelvin, finish, reduced])
 
   // Leave the room dark behind us if the lamp is taken away.
   useEffect(

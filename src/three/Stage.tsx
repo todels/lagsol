@@ -1,8 +1,8 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Canvas, invalidate, useFrame, useThree } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, BrightnessContrast, DepthOfField, EffectComposer, N8AO, Noise, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { BlendFunction, ToneMappingMode } from 'postprocessing'
-import { Color, Vector3 } from 'three'
+import { Color, Vector3, type PerspectiveCamera } from 'three'
 import type { RoomId } from '../lib/light'
 import { StageLight, type StageLightValue } from './bake'
 import { DUSK } from './dusk'
@@ -42,10 +42,11 @@ type StageProps = {
 
 /** Reports that a finished picture is on screen. Mounted beside the room, so it waits for the baked light. */
 function FirstFrames({ onReady }: { onReady?: () => void }) {
+  const invalidate = useThree((s) => s.invalidate)
   const n = useRef(0)
   useEffect(() => {
     invalidate()
-  }, [])
+  }, [invalidate])
   useFrame(() => {
     if (n.current > 5) return
     n.current += 1
@@ -80,12 +81,17 @@ function Governor({ onLow }: { onLow: () => void }) {
   return null
 }
 
-function Look({ lookAt }: { lookAt: [number, number, number] }) {
-  const camera = useThree((s) => s.camera)
+/** Puts the camera where the view wants it. A stage outlives a change of room, so this follows its props. */
+function Lens({ fov, position, lookAt }: { fov: number; position: [number, number, number]; lookAt: [number, number, number] }) {
+  const camera = useThree((s) => s.camera) as PerspectiveCamera
+  const invalidate = useThree((s) => s.invalidate)
   useEffect(() => {
+    camera.position.set(...position)
+    camera.fov = fov
+    camera.updateProjectionMatrix()
     camera.lookAt(...lookAt)
     invalidate()
-  }, [camera, lookAt])
+  }, [camera, invalidate, fov, position, lookAt])
   return null
 }
 
@@ -137,12 +143,12 @@ export function Stage({ room, children, fov, position, lookAt, focus, blur = 2.4
     >
       <color attach="background" args={['#07080a']} />
       <StageLight.Provider value={light}>
-        <Look lookAt={lookAt} />
+        <Lens fov={fov} position={position} lookAt={lookAt} />
         <Suspense fallback={null}>
           <Room room={room} />
           {children}
           <Reflections probe={probe} />
-          <FirstFrames onReady={onReady} />
+          <FirstFrames key={room} onReady={onReady} />
         </Suspense>
       </StageLight.Provider>
       <EffectComposer multisampling={low ? 0 : 4} enableNormalPass={false}>

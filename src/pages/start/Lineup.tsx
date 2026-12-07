@@ -1,22 +1,26 @@
-import { lazy, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { StageFrame } from '../../components/StageFrame'
+import { StageSlot } from '../../components/StageSlot'
 import { POSTERS } from '../../lib/posters'
 import { products, type LampId } from '../../lib/products'
-import { useReducedMotion } from '../../lib/ui'
-
-const LineupStage = lazy(() => import('../../three/stages').then((m) => ({ default: m.LineupStage })))
+import { lineupActive, lineupReady } from '../../lib/views'
 
 /* ------------------------------------------------------------------
    Line-up: three lamps in one room. Pointing at one leaves only that lamp on.
 ------------------------------------------------------------------- */
 export function Lineup() {
-  const reduced = useReducedMotion()
+  const ready = lineupReady.use()
   const [active, setActive] = useState<LampId | null>(null)
   const [near, setNear] = useState(false)
+
+  // The line-up view outlives this page; it is told which lamp is pointed at.
+  useEffect(() => {
+    lineupActive.set(active)
+    return () => lineupActive.set(null)
+  }, [active])
   const host = useRef<HTMLDivElement>(null)
 
-  // The second scene is only built when the visitor is about to reach it.
+  // The view is only moved into place when the visitor is about to reach it.
   useEffect(() => {
     if (!host.current) return
     const io = new IntersectionObserver(
@@ -44,7 +48,7 @@ export function Lineup() {
         </div>
       </div>
       <div ref={host} className="relative mt-12">
-        <StageFrame decorative poster={POSTERS.trio} className="relative aspect-[2.5] w-full">{(onReady) => (near ? <LineupStage active={active} reduced={reduced} onReady={onReady} /> : null)}</StageFrame>
+        <StageSlot view="trio" ready={ready} attach={near} decorative poster={POSTERS.trio} className="relative aspect-[2.5] w-full" />
         <ul className="wrap absolute inset-0 grid grid-cols-3" onPointerLeave={() => setActive(null)}>
           {products.map((p) => (
             <li key={p.id} className="relative">

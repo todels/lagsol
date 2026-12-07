@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { invalidate, useFrame, useThree } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { Color, CubeCamera, HalfFloatType, SRGBColorSpace, WebGLCubeRenderTarget, type Object3D } from 'three'
 import { useStageLight } from './bake'
 import { DUSK } from './dusk'
@@ -13,6 +13,7 @@ import { CEILING_Y } from './shapes/index.ts'
 export function Reflections({ probe }: { probe: [number, number, number] }) {
   const gl = useThree((s) => s.gl)
   const scene = useThree((s) => s.scene)
+  const invalidate = useThree((s) => s.invalidate)
   const { lamps, stale } = useStageLight()
   const rig = useMemo(() => {
     const target = new WebGLCubeRenderTarget(128, { type: HalfFloatType })

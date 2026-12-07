@@ -1,9 +1,8 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { startPreload, useLoadProgress } from '../lib/preload'
 import { assignSurvey, useSurveyUrl } from '../lib/study'
-
-const Warmup = lazy(() => import('../three/Warmup'))
+import { wantView } from '../lib/views'
 
 /** What the wait is called, in the order the bar passes them. */
 const STAGES: [number, string][] = [
@@ -25,6 +24,11 @@ export function Hub({ leaving }: { leaving: boolean }) {
   const [waiting, setWaiting] = useState(false)
 
   useEffect(() => startPreload(), [])
+
+  // Once the hero is on its way, the view for the three lamps is built too. It draws each lamp once and then asks for the line-up.
+  useEffect(() => {
+    if (progress > 0.25) wantView('product')
+  }, [progress])
 
   // Which of the two surveys this visitor gets is settled here, on arrival.
   const survey = useSurveyUrl()
@@ -84,20 +88,6 @@ export function Hub({ leaving }: { leaving: boolean }) {
           </div>
         </div>
       </main>
-      {!leaving && !ready && (
-        <Suspense fallback={null}>
-          <WarmWhenHeroIsUp progress={progress} />
-        </Suspense>
-      )}
     </div>
   )
-}
-
-/** The other views are drawn once the 3D code is in, so they queue up behind the hero and not in front of it. */
-function WarmWhenHeroIsUp({ progress }: { progress: number }) {
-  const [go, setGo] = useState(false)
-  useEffect(() => {
-    if (progress > 0.25) setGo(true)
-  }, [progress])
-  return go ? <Warmup /> : null
 }

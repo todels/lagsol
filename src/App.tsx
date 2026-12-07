@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { Footer } from './components/Footer'
 import { Logo } from './components/Logo'
@@ -7,6 +7,7 @@ import { SurveyLink } from './components/SurveyLink'
 import { CartProvider } from './lib/cart'
 import { lockScroll, scrollToTop, startSmoothScroll } from './lib/scroll'
 import { setChrome, useMediaQuery, useReducedMotion } from './lib/ui'
+import { wantedViews } from './lib/views'
 import { Hub } from './pages/Hub'
 import Kassa from './pages/Kassa'
 import Lampor from './pages/Lampor'
@@ -29,6 +30,9 @@ function DesktopOnly() {
     </main>
   )
 }
+
+// The 3D views. Loaded when the first of them is asked for, then kept for as long as the site is open.
+const Views = lazy(() => import('./three/Views'))
 
 const isHome = (pathname: string) => pathname === '/' || pathname === '/hem'
 
@@ -66,6 +70,7 @@ function RouteEffects() {
 function Site() {
   const { pathname } = useLocation()
   const atHub = pathname === '/'
+  const views = wantedViews.use().length > 0
   // The entry page stays mounted for the moment it takes to fade away.
   const [hub, setHub] = useState(atHub)
   useEffect(() => {
@@ -96,6 +101,11 @@ function Site() {
         )}
         <Footer />
       </div>
+      {views && (
+        <Suspense fallback={null}>
+          <Views />
+        </Suspense>
+      )}
       {!atHub && <SurveyLink />}
       {hub && <Hub leaving={!atHub} />}
     </CartProvider>

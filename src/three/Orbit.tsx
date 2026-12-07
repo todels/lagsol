@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import { invalidate, useFrame, useThree } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { Vector3 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
@@ -21,6 +21,7 @@ type OrbitProps = {
 export function Orbit({ controlsRef, target, damping, azimuth, polar, onStart, onEnd }: OrbitProps) {
   const camera = useThree((s) => s.camera)
   const gl = useThree((s) => s.gl)
+  const invalidate = useThree((s) => s.invalidate)
   const handlers = useRef({ onStart, onEnd })
   handlers.current = { onStart, onEnd }
 
@@ -51,7 +52,7 @@ export function Orbit({ controlsRef, target, damping, azimuth, polar, onStart, o
       c.dispose()
       controlsRef.current = null
     }
-  }, [camera, gl, target, damping, azimuth, polar, controlsRef])
+  }, [camera, gl, invalidate, target, damping, azimuth, polar, controlsRef])
 
   // With damping the view keeps gliding after the pointer lets go; each step asks for the next frame until it has stopped.
   useFrame(() => {

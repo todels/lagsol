@@ -1,16 +1,14 @@
-import { lazy, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { StageFrame } from '../components/StageFrame'
+import { StageSlot } from '../components/StageSlot'
 import { Stepper, Swatches, Switch } from '../components/controls'
 import { useTitle } from '../lib/useTitle'
 import { MAX_CART_QTY, useCart } from '../lib/cart'
 import { colourOf, kr, KELVIN_DEFAULT, KELVIN_MAX, KELVIN_MIN, productById, products, type Product as ProductT } from '../lib/products'
 import { fetchLight } from '../lib/light'
 import { POSTERS } from '../lib/posters'
-import { useReducedMotion } from '../lib/ui'
+import { productAsk, productHandlers, productShown } from '../lib/views'
 import NotFound from './NotFound'
-
-const ProductStage = lazy(() => import('../three/stages').then((m) => ({ default: m.ProductStage })))
 
 function kelvinWord(k: number) {
   if (k < 2500) return 'Glödvarmt'
@@ -54,7 +52,6 @@ function LightControls({ on, setOn, kelvin, setKelvin, name }: { on: boolean; se
 
 function ProductView({ product }: { product: ProductT }) {
   const cart = useCart()
-  const reduced = useReducedMotion()
   const [colourId, setColourId] = useState(product.colours[0].id)
   const [qty, setQty] = useState(1)
   const [on, setOn] = useState(true)
@@ -72,6 +69,18 @@ function ProductView({ product }: { product: ProductT }) {
   const toggle = useCallback(() => setOn((v) => !v), [])
   const hideHint = useCallback(() => setHint(false), [])
 
+  // The 3D view outlives this page. The page tells it which lamp to show and how, and hears back when the lamp is clicked or turned.
+  const shown = productShown.use()
+  const label = `3D-vy av ${product.name}. Dra för att vrida, eller använd vänster och höger piltangent.`
+  useLayoutEffect(() => {
+    productAsk.set({ id: product.id, finish: colour.finish, on, kelvin, label })
+  }, [product.id, colour.finish, on, kelvin, label])
+  useLayoutEffect(() => {
+    productHandlers.toggle = toggle
+    productHandlers.interact = hideHint
+    return () => productAsk.set(null)
+  }, [toggle, hideHint])
+
   const add = () => {
     cart.add(product.id, colour.id, qty)
     setAdded(true)
@@ -86,21 +95,7 @@ function ProductView({ product }: { product: ProductT }) {
       <div className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         {/* 3D view */}
         <section aria-label={`${product.name} i 3D`} className="sticky top-[var(--nav-h)] h-[calc(100vh-var(--nav-h))] min-h-[34rem]">
-          <StageFrame key={product.id} poster={POSTERS[product.id]} className="relative h-full w-full">
-            {(onReady) => (
-              <ProductStage
-                id={product.id}
-                finish={colour.finish}
-                on={on}
-                kelvin={kelvin}
-                reduced={reduced}
-                onToggle={toggle}
-                onReady={onReady}
-                onInteract={hideHint}
-                label={`3D-vy av ${product.name}. Dra för att vrida, eller använd vänster och höger piltangent.`}
-              />
-            )}
-          </StageFrame>
+          <StageSlot view="product" ready={shown === product.id} poster={POSTERS[product.id]} className="relative h-full w-full" />
           <p
             className="pointer-events-none absolute left-6 top-6 flex items-center gap-2.5 rounded-full bg-natt/60 px-4 py-2 text-small text-kalk backdrop-blur-md transition-opacity duration-500"
             style={{ opacity: hint ? 1 : 0 }}
