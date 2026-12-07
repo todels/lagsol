@@ -13,7 +13,7 @@ const STAGES: [number, string][] = [
 ]
 
 /**
- * The entry page: two choices. The site itself is already mounted behind it and loads while the
+ * The entry page: a short welcome and two choices. The site itself is already mounted behind it and loads while the
  * visitor is here, so "Besök hemsidan" opens a finished page. If it is pressed before everything
  * is in, a progress bar takes the visitor the rest of the way.
  */
@@ -42,8 +42,12 @@ export function Hub({ leaving }: { leaving: boolean }) {
       aria-hidden={leaving || undefined}
     >
       <main className="w-[min(34rem,calc(100vw-4rem))]">
-        <h1 className="sr-only">Välj vart du vill gå</h1>
-        <div className="grid grid-cols-2 gap-3">
+        <h1 className="text-h1">Välkommen!</h1>
+        <p className="mt-6 text-lead text-dim">
+          Vi gör en undersökning om hur webbplatser upplevs. Titta runt på hemsidan fritt, så länge du vill. Vi är nyfikna på vad du tycker, och det berättar du sedan i enkäten.
+        </p>
+        <p className="mt-4 text-dim">Allt tar ungefär 10 minuter.</p>
+        <div className="mt-10 grid grid-cols-2 gap-3">
           <button type="button" className="btn btn-primary h-16 text-[1.125rem]" aria-busy={waiting && !ready} onClick={() => (ready ? navigate('/hem') : setWaiting(true))}>
             Besök hemsidan
           </button>
