@@ -2,7 +2,7 @@ import { use, useEffect, useMemo, useRef, type RefObject } from 'react'
 import { invalidate, useFrame, type ThreeEvent } from '@react-three/fiber'
 import { Color, DoubleSide, LinearSRGBColorSpace, MeshPhysicalMaterial, MeshStandardMaterial, Vector2, type Group, type Material, type PointLight, type Texture } from 'three'
 import type { Finish, LampId } from '../lib/products'
-import { loadBake, useStageLight, vertexLight, withBakedLight } from './bake'
+import { loadBake, ringLight, useStageLight, vertexLight, withBakedLight } from './bake'
 import { DAGG, KUPA, STAM, UNIT_CANDELA, lampParts, type Slot } from './shapes/index.ts'
 import { kelvinToColor } from './kelvin'
 import { braid, brushed, lacquer, linen, tiled } from './surfaces'
@@ -27,6 +27,9 @@ const SPEC: Record<LampId, Spec> = {
   stam: { candela: 1.1, glass: 15, fabric: 1.5, source: STAM.bulbY },
   kupa: { candela: 1.5, glass: 15, fabric: 0, source: KUPA.bulbY },
 }
+
+/** Segments round a rolled rim, as built in shapes/lamps.ts. */
+const RING_SEGMENTS = 96
 
 const BRASS = new Color().setRGB(0.89, 0.72, 0.36, LinearSRGBColorSpace)
 const PAINT = { metal: 0, rough: 0.5, bump: 0.07 }
@@ -232,7 +235,11 @@ export function Lamp(props: LampProps) {
     () =>
       lampParts(id, drop)
         .filter((p) => !p.hidden)
-        .map((p) => ({ ...p, geometry: vertexLight(p.geometry, baked.objects[`lamp${channel - 1}:${p.key}`]) })),
+        .map((p) => {
+          const light = baked.objects[`lamp${channel - 1}:${p.key}`]
+          // A torus is built as rows of (segments + 1) vertices round the ring.
+          return { ...p, geometry: vertexLight(p.geometry, p.ring ? ringLight(light, RING_SEGMENTS + 1) : light) }
+        }),
     [id, drop, baked, channel],
   )
   useEffect(() => () => parts.forEach((p) => p.geometry.dispose()), [parts])

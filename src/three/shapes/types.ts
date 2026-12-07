@@ -33,6 +33,8 @@ export type Part = {
   hidden?: boolean
   /** A closed volume. Light-map texels that end up inside one are filled in from their neighbours. */
   solid?: boolean
+  /** A thin ring (a rolled rim). Half of it sits inside the wall it finishes, in the dark; the site gives each cross-section the light of its brightest side. */
+  ring?: boolean
   /** A white surface right next to a light source. The bake works out how bright the source makes it and treats it as a light source too. */
   reflector?: boolean
 }

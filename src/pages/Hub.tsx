@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { startPreload, useLoadProgress } from '../lib/preload'
+import { SURVEY_URL } from '../lib/study'
 
 const Warmup = lazy(() => import('../three/Warmup'))
 
@@ -51,9 +52,15 @@ export function Hub({ leaving }: { leaving: boolean }) {
           <button type="button" className="btn btn-primary h-16 text-[1.125rem]" aria-busy={waiting && !ready} onClick={() => (ready ? navigate('/hem') : setWaiting(true))}>
             Besök hemsidan
           </button>
-          <button type="button" className="btn btn-quiet h-16 text-[1.125rem] disabled:cursor-not-allowed disabled:opacity-45" disabled>
-            Fyll i enkäten
-          </button>
+          {SURVEY_URL ? (
+            <a href={SURVEY_URL} className="btn btn-quiet h-16 text-[1.125rem]">
+              Fyll i enkäten
+            </a>
+          ) : (
+            <button type="button" className="btn btn-quiet h-16 text-[1.125rem] disabled:cursor-not-allowed disabled:opacity-45" disabled>
+              Fyll i enkäten
+            </button>
+          )}
         </div>
 
         <div className="mt-8 h-12 transition-opacity duration-300" style={{ opacity: waiting ? 1 : 0 }} aria-hidden={!waiting}>
@@ -73,7 +80,7 @@ export function Hub({ leaving }: { leaving: boolean }) {
           </div>
         </div>
       </main>
-      {!leaving && (
+      {!leaving && !ready && (
         <Suspense fallback={null}>
           <WarmWhenHeroIsUp progress={progress} />
         </Suspense>

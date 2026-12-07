@@ -57,7 +57,7 @@ function daggParts(): Part[] {
       albedo: 0.85,
       reflector: true,
     },
-    { key: 'rim', geometry: at(new TorusGeometry(g.rimR - wall / 2, 0.0021, 10, 96).rotateX(Math.PI / 2), 0, g.rimY, 0), slot: 'body', albedo: 0.5 },
+    { key: 'rim', geometry: at(new TorusGeometry(g.rimR - wall / 2, 0.0021, 10, 96).rotateX(Math.PI / 2), 0, g.rimY, 0), slot: 'body', albedo: 0.5, ring: true },
     { key: 'finial', geometry: lathe(finial, 48), slot: 'body', albedo: 0.5, solid: true },
   ]
 }
@@ -125,8 +125,8 @@ function stamParts(): Part[] {
       albedo: 0.85,
       reflector: true,
     },
-    { key: 'ring-top', geometry: at(new TorusGeometry(s.topR, 0.0027, 10, 96).rotateX(Math.PI / 2), 0, top, 0), slot: 'body', albedo: 0.5 },
-    { key: 'ring-bottom', geometry: at(new TorusGeometry(s.bottomR, 0.0027, 10, 96).rotateX(Math.PI / 2), 0, bottom, 0), slot: 'body', albedo: 0.5 },
+    { key: 'ring-top', geometry: at(new TorusGeometry(s.topR, 0.0027, 10, 96).rotateX(Math.PI / 2), 0, top, 0), slot: 'body', albedo: 0.5, ring: true },
+    { key: 'ring-bottom', geometry: at(new TorusGeometry(s.bottomR, 0.0027, 10, 96).rotateX(Math.PI / 2), 0, bottom, 0), slot: 'body', albedo: 0.5, ring: true },
   ]
 }
 
@@ -155,7 +155,7 @@ function kupaParts(drop: number): Part[] {
   return [
     { key: 'shade', geometry: lathe(outer, 96), slot: 'body', albedo: 0.5 },
     { key: 'shade-in', geometry: inward(lathe(inner, 96)), slot: 'inner', albedo: 0.85, reflector: true },
-    { key: 'rim', geometry: new TorusGeometry(k.rimR - 0.0015, 0.0022, 10, 96).rotateX(Math.PI / 2), slot: 'body', albedo: 0.5 },
+    { key: 'rim', geometry: new TorusGeometry(k.rimR - 0.0015, 0.0022, 10, 96).rotateX(Math.PI / 2), slot: 'body', albedo: 0.5, ring: true },
     { key: 'cap', geometry: lathe(cap, 64), slot: 'body', albedo: 0.5, solid: true },
     { key: 'holder', geometry: inward(lathe(holder, 48)), slot: 'inner', albedo: 0.85 },
     {

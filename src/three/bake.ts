@@ -72,6 +72,26 @@ export function vertexLight(geometry: BufferGeometry, data: Uint16Array | undefi
   return geometry
 }
 
+/**
+ * For a thin ring: every cross-section takes the light of its brightest vertex. The vertices that sit
+ * inside the wall the ring finishes were baked in the dark, and would otherwise bleed out as specks.
+ * `along` is the number of vertices round the ring (the mesh is rows of that length).
+ */
+export function ringLight(data: Uint16Array | undefined, along: number) {
+  if (!data || (data.length / 4) % along !== 0) return data
+  const rows = data.length / 4 / along
+  const out = new Uint16Array(data.length)
+  for (let i = 0; i < along; i++) {
+    for (let c = 0; c < 4; c++) {
+      // Half floats above zero keep their order as integers, so the largest bit pattern is the brightest value.
+      let best = 0
+      for (let j = 0; j < rows; j++) best = Math.max(best, data[(j * along + i) * 4 + c])
+      for (let j = 0; j < rows; j++) out[(j * along + i) * 4 + c] = best
+    }
+  }
+  return out
+}
+
 /** Strength and colour of each baked light source, shared by every baked surface on a stage. */
 export type BakeUniform = { value: Color[] }
 

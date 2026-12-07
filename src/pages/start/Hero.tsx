@@ -119,7 +119,7 @@ export function Hero() {
             </div>
           </div>
           {!reduced && (
-            <p ref={cue} className="hero-cue pointer-events-none absolute bottom-8 right-[var(--gutter)] flex items-center gap-3 text-small text-kalk/80" aria-hidden="true">
+            <p ref={cue} className="hero-cue pointer-events-none absolute bottom-8 left-1/2 flex items-center gap-3 text-small text-kalk/80" aria-hidden="true">
               Skrolla för att tända
               <span className="relative block h-9 w-px overflow-hidden bg-white/25">
                 <span className="absolute inset-x-0 top-0 h-3 bg-glod" style={{ animation: 'cue 1.9s var(--ease-in-out) infinite' }} />

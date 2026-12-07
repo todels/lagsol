@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { Footer } from './components/Footer'
 import { Logo } from './components/Logo'
 import { Nav } from './components/Nav'
+import { SurveyLink } from './components/SurveyLink'
 import { CartProvider } from './lib/cart'
 import { lockScroll, scrollToTop, startSmoothScroll } from './lib/scroll'
 import { setChrome, useMediaQuery, useReducedMotion } from './lib/ui'
@@ -95,6 +96,7 @@ function Site() {
         )}
         <Footer />
       </div>
+      {!atHub && <SurveyLink />}
       {hub && <Hub leaving={!atHub} />}
     </CartProvider>
   )

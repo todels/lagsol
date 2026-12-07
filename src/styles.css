@@ -385,6 +385,6 @@ p {
   transform: translate(calc(var(--closed) * 2.75rem), calc(var(--closed) * -1 * (var(--pad-bottom) - 0.75rem)));
 }
 .hero-cue {
-  transform: translate(calc(var(--closed) * -2.75rem), calc(var(--closed) * -1 * var(--pad-bottom)));
+  transform: translate(-50%, calc(var(--closed) * -1 * var(--pad-bottom)));
 }
 
